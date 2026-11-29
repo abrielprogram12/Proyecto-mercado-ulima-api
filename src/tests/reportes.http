@@ -1,0 +1,38 @@
+GET http://localhost:3001/reportes
+
+###
+
+GET http://localhost:3001/reportes/R-1042
+
+###
+
+POST http://localhost:3001/reportes
+Content-Type: application/json
+
+{
+  "tipo": "Aviso",
+  "elementoId": "av-117",
+  "elementoTitulo": "Laptop gamer casi nueva — precio de remate",
+  "usuarioReportadoId": "u-10",
+  "usuarioReportadoNombre": "Kevin Bustamante Ruiz",
+  "motivo": "Posible estafa o precio sospechoso",
+  "descripcion": "Solicita pago adelantado fuera de la universidad antes de coordinar entrega.",
+  "reportanteId": "u-2",
+  "reportanteNombre": "Diego Vargas"
+}
+
+###
+
+PUT http://localhost:3001/reportes/R-1042
+Content-Type: application/json
+
+{
+  "id": "R-1042",
+  "estado": "Resuelto",
+  "accionTomada": "retirar_aviso",
+  "notaBitacora": "Se retiró el aviso tras verificar que pide pagos adelantados."
+}
+
+###
+
+DELETE http://localhost:3001/reportes/R-1002

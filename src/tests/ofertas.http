@@ -1,0 +1,40 @@
+GET http://localhost:3001/ofertas
+
+###
+
+GET http://localhost:3001/ofertas/of-301
+
+###
+
+POST http://localhost:3001/ofertas
+Content-Type: application/json
+
+{
+  "avisoId": "av-101",
+  "avisoTitulo": "Cálculo de una variable — Stewart, 8.ª ed.",
+  "precioPedido": 95,
+  "montoMinimo": 70,
+  "vendedorId": "u-1",
+  "vendedorNombre": "Rosa María Quispe Ríos",
+  "compradorId": "u-2",
+  "compradorNombre": "Diego Alonso Vargas Huamán",
+  "compradorCarrera": "Ing. de Sistemas",
+  "compradorReputacion": 4.6,
+  "monto": 85,
+  "mensaje": "Puedo recogerlo hoy en Biblioteca."
+}
+
+###
+
+PUT http://localhost:3001/ofertas/of-301
+Content-Type: application/json
+
+{
+  "id": "of-301",
+  "estado": "Aceptada",
+  "acuerdoId": "A-2314"
+}
+
+###
+
+DELETE http://localhost:3001/ofertas/of-303
