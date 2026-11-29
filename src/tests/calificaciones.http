@@ -1,0 +1,39 @@
+GET http://localhost:3001/calificaciones
+
+###
+
+GET http://localhost:3001/calificaciones/cal-1
+
+###
+
+POST http://localhost:3001/calificaciones
+Content-Type: application/json
+
+{
+  "acuerdoId": "A-2109",
+  "avisoTitulo": "Cálculo — Larson, tomo I",
+  "emisorId": "u-1",
+  "emisorNombre": "Rosa María Quispe Ríos",
+  "emisorCarrera": "Administración",
+  "receptorId": "u-7",
+  "receptorNombre": "Iván Palomino Rojas",
+  "receptorCarrera": "Economía",
+  "puntaje": 5,
+  "aspectos": ["Puntualidad", "Buena comunicación"],
+  "comentario": "Excelente entrega en Puerta 1."
+}
+
+###
+
+PUT http://localhost:3001/calificaciones/cal-1
+Content-Type: application/json
+
+{
+  "id": "cal-1",
+  "puntaje": 5,
+  "comentario": "Muy puntual y el producto impecable."
+}
+
+###
+
+DELETE http://localhost:3001/calificaciones/cal-1

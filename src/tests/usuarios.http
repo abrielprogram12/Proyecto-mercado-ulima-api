@@ -1,0 +1,44 @@
+GET http://localhost:3001/usuarios
+
+###
+
+GET http://localhost:3001/usuarios/u-1
+
+###
+
+POST http://localhost:3001/usuarios/login
+Content-Type: application/json
+
+{
+  "correo": "20201234@aloe.ulima.edu.pe",
+  "password": "Password123"
+}
+
+###
+
+POST http://localhost:3001/usuarios
+Content-Type: application/json
+
+{
+  "nombres": "Renzo",
+  "apellidos": "Murillo",
+  "correo": "20219999@aloe.ulima.edu.pe",
+  "password": "Password123",
+  "carrera": "Ing. de Sistemas",
+  "ciclo": "Quinto"
+}
+
+###
+
+PUT http://localhost:3001/usuarios/u-1
+Content-Type: application/json
+
+{
+  "id": "u-1",
+  "telefono": "999 888 777",
+  "puntoEncuentroPreferido": "Puerta 1"
+}
+
+###
+
+DELETE http://localhost:3001/usuarios/u-15

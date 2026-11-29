@@ -1,0 +1,41 @@
+GET http://localhost:3001/acuerdos
+
+###
+
+GET http://localhost:3001/acuerdos/A-2314
+
+###
+
+POST http://localhost:3001/acuerdos
+Content-Type: application/json
+
+{
+  "ofertaId": "of-304",
+  "avisoId": "av-102",
+  "avisoTitulo": "Calculadora científica ClassWiz fx-991",
+  "avisoSubtitulo": "Calculadoras · Física II · Como nuevo",
+  "precioPedido": 120,
+  "montoAcordado": 110,
+  "vendedorId": "u-1",
+  "vendedorNombre": "Rosa María Quispe Ríos",
+  "compradorId": "u-4",
+  "compradorNombre": "Milagros Flores Ttito"
+}
+
+###
+
+PUT http://localhost:3001/acuerdos/A-2314
+Content-Type: application/json
+
+{
+  "id": "A-2314",
+  "estado": "Acordado",
+  "puntoEncuentro": "Biblioteca",
+  "fechaEncuentro": "05/09/2026",
+  "franjaHoraria": "10:00 – 12:00",
+  "codigoEntrega": "7K3-PQ9"
+}
+
+###
+
+DELETE http://localhost:3001/acuerdos/A-1998

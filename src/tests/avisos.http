@@ -1,0 +1,39 @@
+GET http://localhost:3001/avisos
+
+###
+
+GET http://localhost:3001/avisos/av-101
+
+###
+
+POST http://localhost:3001/avisos
+Content-Type: application/json
+
+{
+  "titulo": "Libro de Programación Web — Edición 2026",
+  "descripcion": "Libro en excelente estado sin marcas.",
+  "categoria": "Libros de texto",
+  "curso": "Programación Web",
+  "condicion": "Como nuevo",
+  "precio": 80,
+  "aceptaOfertas": true,
+  "montoMinimo": 65,
+  "estado": "Publicado",
+  "vendedorId": "u-1",
+  "vendedorNombre": "Rosa María Quispe Ríos"
+}
+
+###
+
+PUT http://localhost:3001/avisos/av-101
+Content-Type: application/json
+
+{
+  "id": "av-101",
+  "precio": 90,
+  "estado": "Publicado"
+}
+
+###
+
+DELETE http://localhost:3001/avisos/av-105
