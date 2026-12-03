@@ -4,7 +4,7 @@ import {
   Aviso,
   Categoria,
   Usuario
-} from '../models/index.js';
+} from '../models/relaciones.js';
 
 const baseRepository = new RepositoryBase(Reporte);
 

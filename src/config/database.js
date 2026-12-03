@@ -1,81 +1,37 @@
-import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
+import Sequelize from 'sequelize';
 import pg from 'pg';
-import { Sequelize } from 'sequelize';
-
-dotenv.config({
-  path: fileURLToPath(new URL('../../.env', import.meta.url)),
-  quiet: true
-});
 
 pg.types.setTypeParser(1700, (valor) =>
   valor === null ? null : parseFloat(valor)
 );
 
-const cadenaConexion =
+const hostname = 'localhost';
+const username = 'postgres';
+const password = '';
+const database = 'mercadoulimadb';
+const port = 5432;
+const dialect = 'postgres';
+
+const url =
   process.env.DATABASE_URL ||
-  process.env.POSTGRES_URL ||
-  process.env.STORAGE_URL ||
-  '';
+  'postgresql://neondb_owner:npg_3PCoDMN1wIiV@ep-weathered-dawn-b6ufmxwk-pooler.c-2.sa-east-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require';
 
-function crearInstanciaSequelize() {
-  if (cadenaConexion) {
-    const url = new URL(cadenaConexion);
-    const nombreBd = decodeURIComponent(url.pathname.replace(/^\//, ''));
-    const usuarioBd = decodeURIComponent(url.username);
-    const passwordBd = decodeURIComponent(url.password);
-    const hostBd = url.hostname;
-    const puertoBd = Number(url.port || 5432);
-    const esLocal = hostBd === 'localhost' || hostBd === '127.0.0.1';
-
-    return new Sequelize(nombreBd, usuarioBd, passwordBd, {
-      host: hostBd,
-      port: puertoBd,
+const sequelize = url
+  ? new Sequelize(url, {
       dialect: 'postgres',
       dialectModule: pg,
       logging: false,
-      pool: {
-        max: 5,
-        min: 0,
-        acquire: 30000,
-        idle: 10000
+      dialectOptions: {
+        ssl: { require: true, rejectUnauthorized: false }
       },
-      dialectOptions: esLocal
-        ? {}
-        : {
-            ssl: {
-              require: true,
-              rejectUnauthorized: false
-            }
-          }
-    });
-  }
-
-  const hostFallback = process.env.DB_HOST || 'localhost';
-  const esLocal = hostFallback === 'localhost' || hostFallback === '127.0.0.1';
-
-  return new Sequelize(
-    process.env.DB_NAME || 'neondb',
-    process.env.DB_USER || 'postgres',
-    process.env.DB_PASSWORD || '',
-    {
-      host: hostFallback,
-      port: Number(process.env.DB_PORT || 5432),
-      dialect: 'postgres',
+      pool: { max: 2 }
+    })
+  : new Sequelize(database, username, password, {
+      host: hostname,
+      port,
+      dialect,
       dialectModule: pg,
-      logging: false,
-      dialectOptions: esLocal
-        ? {}
-        : {
-            ssl: {
-              require: true,
-              rejectUnauthorized: false
-            }
-          }
-    }
-  );
-}
-
-const sequelize = crearInstanciaSequelize();
+      logging: false
+    });
 
 export default sequelize;
