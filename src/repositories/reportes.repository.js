@@ -1,60 +1,121 @@
-import model from '../models/reportes.js';
+import RepositoryBase from './RepositoryBase.js';
+import { Reporte, Usuario } from '../models/index.js';
 
-let reportes = [...model];
+const baseRepository = new RepositoryBase(Reporte);
 
-const findAll = () => {
-  return reportes;
+function obtenerFechaHoy() {
+  const ahora = new Date();
+  const d = String(ahora.getDate()).padStart(2, '0');
+  const m = String(ahora.getMonth() + 1).padStart(2, '0');
+  const y = ahora.getFullYear();
+  return `${d}/${m}/${y}`;
+}
+
+function obtenerHoraHoy() {
+  const ahora = new Date();
+  const h = String(ahora.getHours()).padStart(2, '0');
+  const min = String(ahora.getMinutes()).padStart(2, '0');
+  return `${h}:${min}`;
+}
+
+const opcionesAsociacion = {
+  include: [
+    {
+      model: Usuario,
+      as: 'usuarioReportado',
+      attributes: [
+        'id',
+        'nombres',
+        'apellidos',
+        'estadoCuenta',
+        'reputacion',
+        'reportesAcumulados'
+      ]
+    },
+    {
+      model: Usuario,
+      as: 'reportante',
+      attributes: ['id', 'nombres', 'apellidos', 'carrera', 'reputacion']
+    }
+  ]
 };
 
-const findOne = (id) => {
-  return reportes.find((r) => String(r.id) === String(id)) || null;
+const findAll = async () => {
+  return await baseRepository.findAll(opcionesAsociacion);
 };
 
-const create = (payload) => {
-  const nuevoCodigo = payload.id || `R-${1043 + reportes.length}`;
+const findOne = async (id) => {
+  return await baseRepository.findOne(id, opcionesAsociacion);
+};
+
+const normalizarUsuarioFk = async (posibleId) => {
+  if (!posibleId || posibleId === 'visitante') {
+    return null;
+  }
+  const existe = await Usuario.findByPk(posibleId);
+  return existe ? posibleId : null;
+};
+
+const create = async (payload) => {
+  let nuevoCodigo = payload.id;
+  if (!nuevoCodigo) {
+    const existentes = (await baseRepository.findAll()) || [];
+    const numeros = existentes
+      .map((r) => Number(String(r.id).replace(/\D/g, '')))
+      .filter(Number.isFinite);
+    nuevoCodigo = `R-${Math.max(1042, ...numeros) + 1}`;
+  }
+
+  const usuarioReportadoFk = await normalizarUsuarioFk(
+    payload.usuarioReportadoId
+  );
+  const reportanteFk = await normalizarUsuarioFk(payload.reportanteId);
+
   const nuevo = {
     id: nuevoCodigo,
     tipo: payload.tipo || 'Aviso',
     elementoId: payload.elementoId || '',
     elementoTitulo: payload.elementoTitulo || '',
     elementoSubtitulo: payload.elementoSubtitulo || '',
-    usuarioReportadoId: payload.usuarioReportadoId || '',
+    elementoPrecio: payload.elementoPrecio ?? null,
+    elementoCategoria: payload.elementoCategoria ?? null,
+    usuarioReportadoId: usuarioReportadoFk,
     usuarioReportadoNombre: payload.usuarioReportadoNombre || '',
+    usuarioReportadoReputacion: payload.usuarioReportadoReputacion ?? null,
+    usuarioReportadoReportes: payload.usuarioReportadoReportes ?? null,
+    usuarioReportadoAcuerdos: payload.usuarioReportadoAcuerdos ?? null,
     motivo: payload.motivo || '',
     descripcion: payload.descripcion || '',
-    reportanteId: payload.reportanteId || 'u-2',
-    reportanteNombre: payload.reportanteNombre || 'Estudiante ULima',
-    reportanteNombreCompleto: payload.reportanteNombreCompleto || 'Estudiante ULima',
-    reportanteCarrera: payload.reportanteCarrera || 'Ing. de Sistemas',
-    reportanteReputacion: Number(payload.reportanteReputacion || 4.8),
-    fecha: payload.fecha || '04/09/2026',
-    hora: payload.hora || '16:00',
+    reportanteId: reportanteFk,
+    reportanteNombre: payload.reportanteNombre || 'Visitante',
+    reportanteNombreCompleto:
+      payload.reportanteNombreCompleto || 'Visitante no autenticado',
+    reportanteCarrera: payload.reportanteCarrera || 'Sin sesión activa',
+    reportanteReputacion: payload.reportanteReputacion ?? null,
+    fecha: payload.fecha || obtenerFechaHoy(),
+    hora: payload.hora || obtenerHoraHoy(),
     estado: payload.estado || 'Nuevo',
     notaBitacora: payload.notaBitacora || ''
   };
-  reportes.push(nuevo);
-  return nuevo;
+
+  return await baseRepository.create(nuevo);
 };
 
-const update = (payload) => {
-  const index = reportes.findIndex((r) => String(r.id) === String(payload.id));
-  if (index > -1) {
-    reportes[index] = {
-      ...reportes[index],
-      ...payload
-    };
-    return reportes[index];
+const update = async (payload) => {
+  const copia = { ...payload };
+  if ('reportanteId' in copia) {
+    copia.reportanteId = await normalizarUsuarioFk(copia.reportanteId);
   }
-  return null;
+  if ('usuarioReportadoId' in copia) {
+    copia.usuarioReportadoId = await normalizarUsuarioFk(
+      copia.usuarioReportadoId
+    );
+  }
+  return await baseRepository.update(copia);
 };
 
-const remove = (id) => {
-  const index = reportes.findIndex((r) => String(r.id) === String(id));
-  if (index > -1) {
-    reportes.splice(index, 1);
-    return true;
-  }
-  return false;
+const remove = async (id) => {
+  return await baseRepository.remove(id);
 };
 
 const repository = { findAll, findOne, create, update, remove };

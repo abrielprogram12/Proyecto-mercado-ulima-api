@@ -1,23 +1,55 @@
-import model from '../models/avisos.js';
+import RepositoryBase from './RepositoryBase.js';
+import { Aviso, Usuario, Oferta } from '../models/index.js';
 
-let avisos = [...model];
+const baseRepository = new RepositoryBase(Aviso);
 
-const findAll = () => {
-  return avisos;
+function obtenerFechaHoy() {
+  const ahora = new Date();
+  const d = String(ahora.getDate()).padStart(2, '0');
+  const m = String(ahora.getMonth() + 1).padStart(2, '0');
+  const y = ahora.getFullYear();
+  return `${d}/${m}/${y}`;
+}
+
+const opcionesAsociacion = {
+  include: [
+    {
+      model: Usuario,
+      as: 'vendedor',
+      attributes: ['id', 'nombres', 'apellidos', 'carrera', 'reputacion']
+    },
+    {
+      model: Oferta,
+      as: 'ofertas',
+      attributes: ['id', 'monto', 'estado', 'compradorId']
+    }
+  ]
 };
 
-const findOne = (id) => {
-  return avisos.find((a) => String(a.id) === String(id)) || null;
+const findAll = async () => {
+  return await baseRepository.findAll(opcionesAsociacion);
 };
 
-const create = (payload) => {
+const findOne = async (id) => {
+  return await baseRepository.findOne(id, opcionesAsociacion);
+};
+
+const create = async (payload) => {
   const estadoInicial = payload.estado || 'Publicado';
+  let vendedorNombre = payload.vendedorNombre || '';
+  if (!vendedorNombre && payload.vendedorId) {
+    const vendedor = await Usuario.findByPk(payload.vendedorId);
+    if (vendedor) {
+      vendedorNombre = `${vendedor.nombres} ${vendedor.apellidos}`.trim();
+    }
+  }
+
   const nuevo = {
     id: payload.id || `av-${Date.now()}`,
     titulo: payload.titulo || 'Aviso sin título',
     descripcion: payload.descripcion || '',
     categoria: payload.categoria || 'Libros de texto',
-    curso: payload.curso || 'Cálculo I',
+    curso: payload.curso || '',
     condicion: payload.condicion || 'Muy buen estado',
     precio: Number(payload.precio || 0),
     aceptaOfertas: Boolean(payload.aceptaOfertas),
@@ -27,35 +59,23 @@ const create = (payload) => {
     estado: estadoInicial,
     fechaPublicacion:
       payload.fechaPublicacion ||
-      (estadoInicial === 'Borrador' ? 'Sin publicar' : '17/10/2026'),
-    vendedorId: payload.vendedorId || 'u-1',
-    vendedorNombre: payload.vendedorNombre || 'Rosa María Quispe Ríos',
+      (estadoInicial === 'Borrador' ? 'Sin publicar' : obtenerFechaHoy()),
+    fechaVenta: payload.fechaVenta ?? null,
+    vendedorId: payload.vendedorId,
+    vendedorNombre,
     fotos: Array.isArray(payload.fotos) ? payload.fotos : [],
     ofertasCount: Number(payload.ofertasCount || 0)
   };
-  avisos.push(nuevo);
-  return nuevo;
+
+  return await baseRepository.create(nuevo);
 };
 
-const update = (payload) => {
-  const index = avisos.findIndex((a) => String(a.id) === String(payload.id));
-  if (index > -1) {
-    avisos[index] = {
-      ...avisos[index],
-      ...payload
-    };
-    return avisos[index];
-  }
-  return null;
+const update = async (payload) => {
+  return await baseRepository.update(payload);
 };
 
-const remove = (id) => {
-  const index = avisos.findIndex((a) => String(a.id) === String(id));
-  if (index > -1) {
-    avisos.splice(index, 1);
-    return true;
-  }
-  return false;
+const remove = async (id) => {
+  return await baseRepository.remove(id);
 };
 
 const repository = { findAll, findOne, create, update, remove };

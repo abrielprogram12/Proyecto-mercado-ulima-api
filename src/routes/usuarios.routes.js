@@ -9,6 +9,7 @@ router.post('/', controller.create);
 router.post('/login', controller.login);
 router.put('/', controller.update);
 router.put('/:id', controller.update);
+router.patch('/:id', controller.update);
 router.delete('/:id', controller.remove);
 
 export default router;
