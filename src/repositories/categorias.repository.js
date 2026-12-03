@@ -1,5 +1,5 @@
 import RepositoryBase from './RepositoryBase.js';
-import { Categoria, Aviso } from '../models/index.js';
+import { Categoria, Aviso } from '../models/relaciones.js';
 
 const baseRepository = new RepositoryBase(Categoria);
 

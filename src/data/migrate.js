@@ -11,7 +11,7 @@ import {
   EventoAcuerdo,
   Calificacion,
   Reporte
-} from '../models/index.js';
+} from '../models/relaciones.js';
 import usuariosSeed from './usuarios.seed.js';
 import avisosSeed from './avisos.seed.js';
 import ofertasSeed from './ofertas.seed.js';
@@ -265,3 +265,17 @@ export async function inicializarBaseDatos() {
 }
 
 export default inicializarBaseDatos;
+
+if (process.argv[1] && process.argv[1].includes('migrate.js')) {
+  sequelize.authenticate()
+    .then(() => sequelize.sync({ force: true }))
+    .then(() => poblarDatosIniciales())
+    .then(() => {
+      console.log('Migración completada exitosamente');
+      return sequelize.close();
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}

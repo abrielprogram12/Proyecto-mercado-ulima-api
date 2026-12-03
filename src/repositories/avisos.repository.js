@@ -5,7 +5,7 @@ import {
   Usuario,
   FotoAviso,
   Oferta
-} from '../models/index.js';
+} from '../models/relaciones.js';
 
 const baseRepository = new RepositoryBase(Aviso);
 

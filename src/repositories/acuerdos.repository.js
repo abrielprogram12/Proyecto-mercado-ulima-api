@@ -6,7 +6,7 @@ import {
   Categoria,
   Usuario,
   Oferta
-} from '../models/index.js';
+} from '../models/relaciones.js';
 
 const baseRepository = new RepositoryBase(Acuerdo);
 
