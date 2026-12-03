@@ -1,5 +1,10 @@
 import RepositoryBase from './RepositoryBase.js';
-import { Calificacion, Usuario, Acuerdo } from '../models/index.js';
+import {
+  Calificacion,
+  Aviso,
+  Usuario,
+  Acuerdo
+} from '../models/index.js';
 
 const baseRepository = new RepositoryBase(Calificacion);
 
@@ -23,6 +28,11 @@ function sumarDiasHoy(dias) {
 const opcionesAsociacion = {
   include: [
     {
+      model: Aviso,
+      as: 'aviso',
+      attributes: ['id', 'titulo']
+    },
+    {
       model: Usuario,
       as: 'emisor',
       attributes: ['id', 'nombres', 'apellidos', 'carrera']
@@ -35,46 +45,126 @@ const opcionesAsociacion = {
     {
       model: Acuerdo,
       as: 'acuerdo',
-      attributes: ['id', 'avisoTitulo', 'estado']
+      attributes: ['id', 'avisoId', 'estado'],
+      include: [
+        {
+          model: Aviso,
+          as: 'aviso',
+          attributes: ['id', 'titulo']
+        }
+      ]
     }
   ]
 };
 
+function formatearCalificacion(registro) {
+  if (!registro) return null;
+  const plano = registro.toJSON ? registro.toJSON() : registro;
+  const emisor = plano.emisor || null;
+  const receptor = plano.receptor || null;
+  const avisoTitulo =
+    plano.aviso?.titulo ||
+    plano.acuerdo?.aviso?.titulo ||
+    'Acuerdo de entrega';
+
+  const aspectos = plano.aspectosTexto
+    ? plano.aspectosTexto
+        .split(' | ')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
+
+  return {
+    id: plano.id,
+    acuerdoId: plano.acuerdoId,
+    avisoId: plano.avisoId || plano.acuerdo?.avisoId || null,
+    avisoTitulo,
+    emisorId: plano.emisorId,
+    emisorNombre: emisor
+      ? `${emisor.nombres} ${emisor.apellidos}`.trim()
+      : '',
+    emisorCarrera: emisor?.carrera || '',
+    rolEmisor: plano.rolEmisor,
+    rolReceptorEnAcuerdo: plano.rolReceptorEnAcuerdo,
+    receptorId: plano.receptorId,
+    receptorNombre: receptor
+      ? `${receptor.nombres} ${receptor.apellidos}`.trim()
+      : '',
+    receptorCarrera: receptor?.carrera || '',
+    puntaje: plano.puntaje,
+    aspectos,
+    comentario: plano.comentario,
+    fecha: plano.fecha,
+    editableHasta: plano.editableHasta,
+    dentroDePlazo: plano.dentroDePlazo,
+    emisor,
+    receptor
+  };
+}
+
 const findAll = async () => {
-  return await baseRepository.findAll(opcionesAsociacion);
+  const registros = await baseRepository.findAll(opcionesAsociacion);
+  if (!registros) return null;
+  return registros.map(formatearCalificacion);
 };
 
 const findOne = async (id) => {
-  return await baseRepository.findOne(id, opcionesAsociacion);
+  const registro = await baseRepository.findOne(id, opcionesAsociacion);
+  return formatearCalificacion(registro);
 };
 
 const create = async (payload) => {
+  const nuevoId = payload.id || `cal-${Date.now()}`;
+  let avisoFk = payload.avisoId || null;
+
+  if (!avisoFk && payload.acuerdoId) {
+    const acuerdo = await Acuerdo.findByPk(payload.acuerdoId);
+    if (acuerdo?.avisoId) {
+      avisoFk = acuerdo.avisoId;
+    }
+  }
+
+  if (avisoFk) {
+    const existeAviso = await Aviso.findByPk(avisoFk);
+    if (!existeAviso) avisoFk = null;
+  }
+
+  const aspectosTexto = Array.isArray(payload.aspectos)
+    ? payload.aspectos.join(' | ')
+    : payload.aspectosTexto || '';
+
   const nuevo = {
-    id: payload.id || `cal-${Date.now()}`,
+    id: nuevoId,
     acuerdoId: payload.acuerdoId || null,
-    avisoId: payload.avisoId ?? null,
-    avisoTitulo: payload.avisoTitulo || '',
+    avisoId: avisoFk,
     emisorId: payload.emisorId,
-    emisorNombre: payload.emisorNombre || '',
-    emisorCarrera: payload.emisorCarrera || '',
+    receptorId: payload.receptorId,
     rolEmisor: payload.rolEmisor ?? null,
     rolReceptorEnAcuerdo: payload.rolReceptorEnAcuerdo ?? null,
-    receptorId: payload.receptorId,
-    receptorNombre: payload.receptorNombre || '',
-    receptorCarrera: payload.receptorCarrera || '',
     puntaje: Number(payload.puntaje || 5),
-    aspectos: Array.isArray(payload.aspectos) ? payload.aspectos : [],
+    aspectosTexto,
     comentario: payload.comentario || '',
     fecha: payload.fecha || obtenerFechaHoy(),
     editableHasta: payload.editableHasta || sumarDiasHoy(7),
     dentroDePlazo: payload.dentroDePlazo ?? true
   };
 
-  return await baseRepository.create(nuevo);
+  const creado = await baseRepository.create(nuevo);
+  if (!creado) return null;
+
+  return await findOne(nuevoId);
 };
 
 const update = async (payload) => {
-  return await baseRepository.update(payload);
+  const copia = { ...payload };
+  if (Array.isArray(payload.aspectos)) {
+    copia.aspectosTexto = payload.aspectos.join(' | ');
+  }
+
+  const actualizado = await baseRepository.update(copia);
+  if (!actualizado) return null;
+
+  return await findOne(payload.id);
 };
 
 const remove = async (id) => {

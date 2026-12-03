@@ -16,53 +16,17 @@ const Acuerdo = sequelize.define(
       type: DataTypes.STRING(60),
       allowNull: true
     },
-    avisoTitulo: {
-      type: DataTypes.STRING(255),
-      defaultValue: ''
-    },
-    avisoSubtitulo: {
-      type: DataTypes.STRING(255),
-      defaultValue: ''
-    },
-    precioPedido: {
-      type: DataTypes.DOUBLE,
-      defaultValue: 0
-    },
-    montoAcordado: {
-      type: DataTypes.DOUBLE,
-      defaultValue: 0
-    },
     vendedorId: {
       type: DataTypes.STRING(60),
       allowNull: false
-    },
-    vendedorNombre: {
-      type: DataTypes.STRING(180),
-      defaultValue: ''
-    },
-    vendedorTelefono: {
-      type: DataTypes.STRING(50),
-      defaultValue: ''
     },
     compradorId: {
       type: DataTypes.STRING(60),
       allowNull: false
     },
-    compradorNombre: {
-      type: DataTypes.STRING(180),
-      defaultValue: ''
-    },
-    compradorCarrera: {
-      type: DataTypes.STRING(120),
-      defaultValue: ''
-    },
-    compradorReputacion: {
+    montoAcordado: {
       type: DataTypes.DOUBLE,
-      defaultValue: 5.0
-    },
-    compradorTelefono: {
-      type: DataTypes.STRING(50),
-      defaultValue: ''
+      defaultValue: 0
     },
     estado: {
       type: DataTypes.STRING(50),
@@ -123,10 +87,6 @@ const Acuerdo = sequelize.define(
     fechaGeneracion: {
       type: DataTypes.STRING(40),
       defaultValue: ''
-    },
-    trazabilidad: {
-      type: DataTypes.JSONB,
-      defaultValue: []
     }
   },
   {
