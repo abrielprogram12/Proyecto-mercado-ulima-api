@@ -1,64 +1,107 @@
-import model from '../models/usuarios.js';
+import RepositoryBase from './RepositoryBase.js';
+import { Usuario, Aviso } from '../models/index.js';
 
-let usuarios = [...model];
+const baseRepository = new RepositoryBase(Usuario);
 
-const findAll = () => {
-  return usuarios;
+function obtenerFechaHoy() {
+  const ahora = new Date();
+  const d = String(ahora.getDate()).padStart(2, '0');
+  const m = String(ahora.getMonth() + 1).padStart(2, '0');
+  const y = ahora.getFullYear();
+  return `${d}/${m}/${y}`;
+}
+
+const opcionesAsociacion = {
+  include: [
+    {
+      model: Aviso,
+      as: 'avisosPublicados',
+      attributes: ['id', 'titulo', 'precio', 'estado']
+    }
+  ]
 };
 
-const findOne = (id) => {
-  return usuarios.find((u) => String(u.id) === String(id)) || null;
+const findAll = async () => {
+  return await baseRepository.findAll(opcionesAsociacion);
 };
 
-const create = (payload) => {
+const findOne = async (id) => {
+  return await baseRepository.findOne(id, opcionesAsociacion);
+};
+
+const findByCorreo = async (correo) => {
+  const limpio = (correo || '').trim().toLowerCase();
+  if (!limpio) return null;
+  const lista = await baseRepository.findAll();
+  if (!lista) return null;
+  return (
+    lista.find((u) => (u.correo || '').toLowerCase() === limpio) || null
+  );
+};
+
+const create = async (payload) => {
+  const meses = [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre'
+  ];
+  const ahora = new Date();
   const nuevo = {
     id: payload.id || `u-${Date.now()}`,
     nombres: payload.nombres || '',
     apellidos: payload.apellidos || '',
     correo: (payload.correo || '').trim().toLowerCase(),
-    password: payload.password || 'Password123',
+    password: payload.password || '',
     carrera: payload.carrera || 'Ing. de Sistemas',
     ciclo: payload.ciclo || 'Quinto',
-    telefono: payload.telefono || '987 654 321',
+    telefono: payload.telefono || '',
     puntoEncuentroPreferido: payload.puntoEncuentroPreferido || 'Biblioteca',
     rol: payload.rol || 'usuario',
     estadoCuenta: payload.estadoCuenta || 'Activa',
+    motivoBloqueo: payload.motivoBloqueo ?? null,
     reputacion: payload.reputacion ?? 5.0,
     totalCalificaciones: payload.totalCalificaciones ?? 0,
     acuerdosCerrados: payload.acuerdosCerrados ?? 0,
     avisosPublicadosCount: payload.avisosPublicadosCount ?? 0,
     entregasConfirmadasPct: payload.entregasConfirmadasPct ?? 100,
     tiempoRespuesta: payload.tiempoRespuesta || '1 d',
-    fechaRegistro: payload.fechaRegistro || '16/10/2026',
-    antiguedadTexto: payload.antiguedadTexto || 'en el tablón desde octubre de 2026',
+    fechaRegistro: payload.fechaRegistro || obtenerFechaHoy(),
+    antiguedadTexto:
+      payload.antiguedadTexto ||
+      `en el tablón desde ${meses[ahora.getMonth()]} de ${ahora.getFullYear()}`,
     reportesAcumulados: payload.reportesAcumulados ?? 0,
-    verificado: payload.verificado ?? true
+    verificado: payload.verificado ?? true,
+    fotoPerfil: payload.fotoPerfil ?? null,
+    favoritos: Array.isArray(payload.favoritos) ? payload.favoritos : []
   };
-  usuarios.push(nuevo);
-  return nuevo;
+
+  return await baseRepository.create(nuevo);
 };
 
-const update = (payload) => {
-  const index = usuarios.findIndex((u) => String(u.id) === String(payload.id));
-  if (index > -1) {
-    usuarios[index] = {
-      ...usuarios[index],
-      ...payload
-    };
-    return usuarios[index];
-  }
-  return null;
+const update = async (payload) => {
+  return await baseRepository.update(payload);
 };
 
-const remove = (id) => {
-  const index = usuarios.findIndex((u) => String(u.id) === String(id));
-  if (index > -1) {
-    usuarios.splice(index, 1);
-    return true;
-  }
-  return false;
+const remove = async (id) => {
+  return await baseRepository.remove(id);
 };
 
-const repository = { findAll, findOne, create, update, remove };
+const repository = {
+  findAll,
+  findOne,
+  findByCorreo,
+  create,
+  update,
+  remove
+};
 
 export default repository;

@@ -1,15 +1,26 @@
 import repository from '../repositories/usuarios.repository.js';
 
-const login = (payload) => {
-  const usuarios = repository.findAll();
-  const correo = (payload.correo || payload.email || payload.usuario || '').trim().toLowerCase();
+const login = async (payload) => {
+  const correo = (
+    payload.correo ||
+    payload.email ||
+    payload.usuario ||
+    ''
+  )
+    .trim()
+    .toLowerCase();
   const password = payload.password || '';
 
-  const usuario = usuarios.find(
-    (u) => u.correo.toLowerCase() === correo && u.password === password
-  );
+  if (!correo || !password) {
+    return null;
+  }
 
-  return usuario || null;
+  const usuario = await repository.findByCorreo(correo);
+  if (usuario && usuario.password === password) {
+    return usuario;
+  }
+
+  return null;
 };
 
 const service = { login };

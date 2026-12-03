@@ -1,70 +1,109 @@
-import model from '../models/acuerdos.js';
+import RepositoryBase from './RepositoryBase.js';
+import { Acuerdo, Aviso, Usuario, Oferta } from '../models/index.js';
 
-let acuerdos = [...model];
+const baseRepository = new RepositoryBase(Acuerdo);
 
-const findAll = () => {
-  return acuerdos;
+function obtenerFechaHoy() {
+  const ahora = new Date();
+  const d = String(ahora.getDate()).padStart(2, '0');
+  const m = String(ahora.getMonth() + 1).padStart(2, '0');
+  const y = ahora.getFullYear();
+  return `${d}/${m}/${y}`;
+}
+
+const opcionesAsociacion = {
+  include: [
+    {
+      model: Aviso,
+      as: 'aviso',
+      attributes: ['id', 'titulo', 'categoria', 'curso', 'condicion', 'precio']
+    },
+    {
+      model: Usuario,
+      as: 'vendedor',
+      attributes: ['id', 'nombres', 'apellidos', 'telefono', 'reputacion']
+    },
+    {
+      model: Usuario,
+      as: 'comprador',
+      attributes: [
+        'id',
+        'nombres',
+        'apellidos',
+        'carrera',
+        'telefono',
+        'reputacion'
+      ]
+    },
+    {
+      model: Oferta,
+      as: 'ofertaOrigen',
+      attributes: ['id', 'monto', 'estado']
+    }
+  ]
 };
 
-const findOne = (id) => {
-  return acuerdos.find((a) => String(a.id) === String(id)) || null;
+const findAll = async () => {
+  return await baseRepository.findAll(opcionesAsociacion);
 };
 
-const create = (payload) => {
-  const numeros = acuerdos
-    .map((a) => Number(String(a.id).replace(/\D/g, '')))
-    .filter(Number.isFinite);
-  const nuevoId = payload.id || `A-${Math.max(2000, ...numeros) + 1}`;
+const findOne = async (id) => {
+  return await baseRepository.findOne(id, opcionesAsociacion);
+};
+
+const create = async (payload) => {
+  let nuevoId = payload.id;
+  if (!nuevoId) {
+    const existentes = (await baseRepository.findAll()) || [];
+    const numeros = existentes
+      .map((a) => Number(String(a.id).replace(/\D/g, '')))
+      .filter(Number.isFinite);
+    nuevoId = `A-${Math.max(2000, ...numeros) + 1}`;
+  }
 
   const nuevo = {
     id: nuevoId,
     ofertaId: payload.ofertaId || null,
-    avisoId: payload.avisoId || 'av-101',
+    avisoId: payload.avisoId || null,
     avisoTitulo: payload.avisoTitulo || '',
     avisoSubtitulo: payload.avisoSubtitulo || '',
     precioPedido: Number(payload.precioPedido || 0),
     montoAcordado: Number(payload.montoAcordado || 0),
-    vendedorId: payload.vendedorId || 'u-1',
+    vendedorId: payload.vendedorId,
     vendedorNombre: payload.vendedorNombre || '',
     vendedorTelefono: payload.vendedorTelefono || '',
-    compradorId: payload.compradorId || 'u-2',
+    compradorId: payload.compradorId,
     compradorNombre: payload.compradorNombre || '',
     compradorCarrera: payload.compradorCarrera || '',
-    compradorReputacion: Number(payload.compradorReputacion || 4.8),
+    compradorReputacion: Number(payload.compradorReputacion ?? 5.0),
     compradorTelefono: payload.compradorTelefono || '',
     estado: payload.estado || 'Esperando respuesta',
+    motivoCancelacion: payload.motivoCancelacion ?? null,
     puntoEncuentro: payload.puntoEncuentro ?? null,
     fechaEncuentro: payload.fechaEncuentro ?? null,
     franjaHoraria: payload.franjaHoraria ?? null,
+    mensajePropuesta: payload.mensajePropuesta ?? null,
+    propuestaPor: payload.propuestaPor ?? null,
     codigoEntrega: payload.codigoEntrega ?? null,
     confirmadoVendedor: Boolean(payload.confirmadoVendedor),
     confirmadoComprador: Boolean(payload.confirmadoComprador),
-    fechaGeneracion: payload.fechaGeneracion || '04/09/2026',
+    fechaConfirmacionVendedor: payload.fechaConfirmacionVendedor ?? null,
+    fechaConfirmacionComprador: payload.fechaConfirmacionComprador ?? null,
+    pendienteCalificar: Boolean(payload.pendienteCalificar),
+    otrasOfertasRechazadas: payload.otrasOfertasRechazadas ?? null,
+    fechaGeneracion: payload.fechaGeneracion || obtenerFechaHoy(),
     trazabilidad: Array.isArray(payload.trazabilidad) ? payload.trazabilidad : []
   };
-  acuerdos.push(nuevo);
-  return nuevo;
+
+  return await baseRepository.create(nuevo);
 };
 
-const update = (payload) => {
-  const index = acuerdos.findIndex((a) => String(a.id) === String(payload.id));
-  if (index > -1) {
-    acuerdos[index] = {
-      ...acuerdos[index],
-      ...payload
-    };
-    return acuerdos[index];
-  }
-  return null;
+const update = async (payload) => {
+  return await baseRepository.update(payload);
 };
 
-const remove = (id) => {
-  const index = acuerdos.findIndex((a) => String(a.id) === String(id));
-  if (index > -1) {
-    acuerdos.splice(index, 1);
-    return true;
-  }
-  return false;
+const remove = async (id) => {
+  return await baseRepository.remove(id);
 };
 
 const repository = { findAll, findOne, create, update, remove };
