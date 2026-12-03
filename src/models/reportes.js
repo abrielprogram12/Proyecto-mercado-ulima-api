@@ -12,44 +12,32 @@ const Reporte = sequelize.define(
       type: DataTypes.STRING(40),
       defaultValue: 'Aviso'
     },
-    elementoId: {
+    avisoId: {
+      type: DataTypes.STRING(60),
+      allowNull: true
+    },
+    elementoCodigo: {
       type: DataTypes.STRING(60),
       defaultValue: ''
     },
-    elementoTitulo: {
+    elementoReferencia: {
       type: DataTypes.STRING(255),
       defaultValue: ''
     },
-    elementoSubtitulo: {
+    elementoDetalle: {
       type: DataTypes.STRING(255),
-      defaultValue: ''
-    },
-    elementoPrecio: {
-      type: DataTypes.DOUBLE,
       allowNull: true
     },
-    elementoCategoria: {
-      type: DataTypes.STRING(255),
+    elementoPrecioRef: {
+      type: DataTypes.DOUBLE,
       allowNull: true
     },
     usuarioReportadoId: {
       type: DataTypes.STRING(60),
       allowNull: true
     },
-    usuarioReportadoNombre: {
-      type: DataTypes.STRING(180),
-      defaultValue: ''
-    },
-    usuarioReportadoReputacion: {
-      type: DataTypes.DOUBLE,
-      allowNull: true
-    },
-    usuarioReportadoReportes: {
-      type: DataTypes.INTEGER,
-      allowNull: true
-    },
-    usuarioReportadoAcuerdos: {
-      type: DataTypes.INTEGER,
+    reportanteId: {
+      type: DataTypes.STRING(60),
       allowNull: true
     },
     motivo: {
@@ -59,26 +47,6 @@ const Reporte = sequelize.define(
     descripcion: {
       type: DataTypes.TEXT,
       defaultValue: ''
-    },
-    reportanteId: {
-      type: DataTypes.STRING(60),
-      allowNull: true
-    },
-    reportanteNombre: {
-      type: DataTypes.STRING(180),
-      defaultValue: ''
-    },
-    reportanteNombreCompleto: {
-      type: DataTypes.STRING(180),
-      defaultValue: ''
-    },
-    reportanteCarrera: {
-      type: DataTypes.STRING(120),
-      defaultValue: ''
-    },
-    reportanteReputacion: {
-      type: DataTypes.DOUBLE,
-      allowNull: true
     },
     fecha: {
       type: DataTypes.STRING(40),

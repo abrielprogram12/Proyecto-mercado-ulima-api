@@ -65,10 +65,6 @@ const Usuario = sequelize.define(
       type: DataTypes.INTEGER,
       defaultValue: 0
     },
-    avisosPublicadosCount: {
-      type: DataTypes.INTEGER,
-      defaultValue: 0
-    },
     entregasConfirmadasPct: {
       type: DataTypes.INTEGER,
       defaultValue: 100
@@ -85,10 +81,6 @@ const Usuario = sequelize.define(
       type: DataTypes.STRING(160),
       defaultValue: ''
     },
-    reportesAcumulados: {
-      type: DataTypes.INTEGER,
-      defaultValue: 0
-    },
     verificado: {
       type: DataTypes.BOOLEAN,
       defaultValue: true
@@ -96,10 +88,6 @@ const Usuario = sequelize.define(
     fotoPerfil: {
       type: DataTypes.TEXT,
       allowNull: true
-    },
-    favoritos: {
-      type: DataTypes.JSONB,
-      defaultValue: []
     }
   },
   {

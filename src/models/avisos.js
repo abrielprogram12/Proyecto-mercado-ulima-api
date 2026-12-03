@@ -16,9 +16,13 @@ const Aviso = sequelize.define(
       type: DataTypes.TEXT,
       defaultValue: ''
     },
-    categoria: {
-      type: DataTypes.STRING(120),
-      defaultValue: 'Libros de texto'
+    categoriaId: {
+      type: DataTypes.INTEGER,
+      allowNull: false
+    },
+    vendedorId: {
+      type: DataTypes.STRING(60),
+      allowNull: false
     },
     curso: {
       type: DataTypes.STRING(120),
@@ -51,22 +55,6 @@ const Aviso = sequelize.define(
     fechaVenta: {
       type: DataTypes.STRING(40),
       allowNull: true
-    },
-    vendedorId: {
-      type: DataTypes.STRING(60),
-      allowNull: false
-    },
-    vendedorNombre: {
-      type: DataTypes.STRING(180),
-      defaultValue: ''
-    },
-    fotos: {
-      type: DataTypes.JSONB,
-      defaultValue: []
-    },
-    ofertasCount: {
-      type: DataTypes.INTEGER,
-      defaultValue: 0
     }
   },
   {
